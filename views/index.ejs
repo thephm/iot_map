@@ -186,8 +186,16 @@ label {
         overflow-wrap: anywhere;
     }
     .mobile-section-collapsed { display: none; }
+    /* The map stays pinned at the top while the results scroll under it. */
     #map-column {
-        margin-bottom: 15px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #fff;
+        padding-bottom: 15px;
+    }
+    #mapDiv {
+        height: min(400px, 50vh) !important;
     }
     /* Search and the Map toggle split the row, lining up with Category and Sub-Category. */
     #mobile-map-controls {
@@ -684,9 +692,11 @@ window.onload = function() {
                 $('#products').hide();
             }
             if (mobile && !isList) {
-                // Replacing a long list must keep the company details in view.
+                // Replacing a long list must keep the company details in view,
+                // below the pinned map.
+                var mapBottom = document.getElementById('map-column').getBoundingClientRect().bottom;
                 window.scrollTo(0, window.scrollY +
-                    $panel[0].getBoundingClientRect().top - Math.max(0, panelTop));
+                    $panel[0].getBoundingClientRect().top - Math.max(mapBottom, panelTop));
             }
         }
 
