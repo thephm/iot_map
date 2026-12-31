@@ -133,6 +133,21 @@ test('organization people queries exclude birthdays and match IDs in either BSON
     assert.doesNotMatch(JSON.stringify(result), /birthday|private|Unresolved Co/);
 });
 
+test('every public people query leaves out private people, keeping those without the flag', async function (t) {
+    const filters = [];
+    t.mock.method(Organization, 'distinct', async function () { return [orgId]; });
+    t.mock.method(Person, 'find', function (filter) { filters.push(filter); return query([]); });
+    await publicPeople.peopleForOrganization({ _id: orgId });
+    filters.push(await publicPeople.iotPeopleFilter(), publicPeople.publicOnly({ slug: 'jo-smith' }));
+    assert.equal(filters.length, 3);
+    for (const filter of filters) {
+        // $ne true also matches people saved before the flag existed.
+        assert.deepEqual(Object.entries(filter.private), [['$ne', true]]);
+    }
+    assert.equal(filters[2].slug, 'jo-smith');
+    assert.equal(Person.schema.path('private').instance, 'Boolean');
+});
+
 test('organization details leave founders to the People section', async function () {
     const html = await ejs.renderFile(path.join(__dirname, '..', 'views', 'organization.ejs'), {
         organization: new Organization({ name: 'Acme', slug: 'acme', history: { founder: [{ name: 'Ada Lovelace' }] } }),
@@ -295,6 +310,7 @@ test('public people routes and every organization detail entry point are compati
     });
     t.mock.method(Person, 'findOne', function (filter) {
         assert.equal(typeof filter.slug, 'string');
+        assert.equal(filter.private.$ne, true);
         return query(detailResult, function (fields) { projections.push(fields); });
     });
     t.mock.method(Organization, 'find', function (filter) {

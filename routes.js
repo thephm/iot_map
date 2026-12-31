@@ -173,7 +173,7 @@ router.get('/people/:personSlug', async function (req, res, next) {
     var slug = req.params.personSlug;
     if (!slug.trim() || slug.length > 200) { return next(404); }
     try {
-        var person = await Person.findOne({ slug: slug }).select('-birthday').lean().exec();
+        var person = await Person.findOne(publicPeople.publicOnly({ slug: slug })).select('-birthday').lean().exec();
         if (!person) { return next(404); }
         // Set when the person was opened from an organization, so the page links back to it on the map.
         var from = typeof req.query.from === 'string' && req.query.from.trim() && req.query.from.length <= 200

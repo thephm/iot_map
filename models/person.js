@@ -16,6 +16,8 @@ var personSchema = mongoose.Schema({
   threads_id: String,
   // Mixed entries retain unresolved legacy values without coercing or dropping them.
   positions: [mongoose.Schema.Types.Mixed],
+  // Set in iot_map_admin. Missing means public; true keeps the person off the public site entirely.
+  private: Boolean,
   birthday: { type: String, required: false, select: false },
   date_added: { type: Date, default: Date.now }
 });

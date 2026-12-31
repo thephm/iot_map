@@ -30,6 +30,8 @@ Empty social URLs are omitted.
 The list and the homepage people total include only people with a position linked to an IoT
 organization (see below), so friends of IoT Map who only worked elsewhere are left out. Their
 person pages still open from organization pages.
+People marked **Private** in iot_map_admin (`private: true`) are left out everywhere: the list,
+search, totals and organization pages, and their own page returns 404. A missing flag counts as public.
 People without a slug remain readable in the list but are not given invented links.
 Person pages display titles, websites, social profiles, and both legacy and migrated
 positions. Legacy `company` and `date` remain readable: `date` is labeled **As of**,
