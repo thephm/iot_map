@@ -4,6 +4,9 @@ var websiteUrl = require('../lib/website-url');
 var organizationSchema = mongoose.Schema({
   name: { type: String, required: true, unique: true },
   slug: { type: String, required: true, unique: true },
+  // Former and other names, edited in iot_map_admin. An acquired company is listed here, on the
+  // organization that bought it, instead of as an entry of its own.
+  aliases: [String],
   url: String,
   // Missing means IoT; false marks a friend's employer that is not on the map.
   iot_organization: Boolean,
@@ -133,6 +136,10 @@ organizationSchema.methods.getFirstLocation = function() {
 
   }
   return address;
+};
+
+organizationSchema.methods.getAliases = function() {
+  return (this.aliases || []).map(function(alias) { return String(alias || '').trim(); }).filter(Boolean);
 };
 
 organizationSchema.methods.getDateAdded = function() {

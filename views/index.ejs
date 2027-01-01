@@ -383,7 +383,8 @@ window.onload = function() {
                     if (data.place) {
                         zoomToPlace(data.place.name, data.place.level);
                     } else {
-                        zoomToOrganization(term);
+                        // A former name finds an organization whose slug differs from the term.
+                        zoomToOrganization(features.length === 1 ? features[0].getId() : term);
                     }
                 }
             });

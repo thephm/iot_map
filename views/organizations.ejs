@@ -14,6 +14,8 @@
       </a>
     </div>
     <div class="panel-body">
+    <% var aliases = organization.getAliases();
+    if (aliases.length) { %><p class="organization-aliases"><small>Also known as: <%= aliases.join(', ') %></small></p><% } %>
     <%- include('organization-types', { organization: organization }); -%>
     <% organization.product.forEach(function(product) { %>
     - <small><a href="#" data-action="product" data-slug="<%= product.slug %>"><%= product.name %></a></small><br>

@@ -51,6 +51,10 @@ links to their person page when exactly one person listed for the organization h
 name (normalized for case and whitespace) and a position titled with "founder"; otherwise the
 founder's stored URL, if any, is kept.
 
+An organization's `aliases` (edited in iot_map_admin) show as "Also known as" on its page and in
+lists, and search matches them. A company that was bought is listed this way on the organization
+that bought it, rather than as a second entry.
+
 Organizations have an `iot_organization` flag. A missing flag counts as IoT, because every
 organization added before the flag is an IoT organization. Organizations flagged `false`
 (typically employers of friends of IoT Map) are excluded from the map, search, organization
