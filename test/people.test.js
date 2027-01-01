@@ -148,6 +148,20 @@ test('every public people query leaves out private people, keeping those without
     assert.equal(Person.schema.path('private').instance, 'Boolean');
 });
 
+test('aliases show on the organization page and in lists, escaped, and only when filled in', async function () {
+    const views = path.join(__dirname, '..', 'views');
+    const acme = new Organization({ name: 'Acme', slug: 'acme', aliases: ['Old Acme', ' ', '<b>Older</b>'] });
+    const plain = new Organization({ name: 'Plain', slug: 'plain' });
+    const page = (organization) => ejs.renderFile(path.join(views, 'organization.ejs'),
+        { organization: organization, people: [], socialIcons: {}, showProductUrls: false });
+    const text = 'Also known as: Old Acme, &lt;b&gt;Older&lt;/b&gt;<';
+    assert.ok((await page(acme)).includes(text));
+    assert.doesNotMatch(await page(plain), /Also known as/);
+    const list = await ejs.renderFile(path.join(views, 'organizations.ejs'), { organizations: [acme, plain] });
+    assert.ok(list.includes(text));
+    assert.equal(list.match(/Also known as/g).length, 1);
+});
+
 test('organization details leave founders to the People section', async function () {
     const html = await ejs.renderFile(path.join(__dirname, '..', 'views', 'organization.ejs'), {
         organization: new Organization({ name: 'Acme', slug: 'acme', history: { founder: [{ name: 'Ada Lovelace' }] } }),
